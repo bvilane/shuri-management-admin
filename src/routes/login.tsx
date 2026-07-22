@@ -19,6 +19,18 @@ function LoginPage() {
     setLoading(true);
     setError("");
 
+    const { data: allowed } = await supabase
+      .from("admin_users")
+      .select("email")
+      .eq("email", email.toLowerCase().trim())
+      .single();
+
+    if (!allowed) {
+      setError("This email is not authorised for admin access.");
+      setLoading(false);
+      return;
+    }
+
     const { error: authError } = await supabase.auth.signInWithOtp({
       email,
       options: {
