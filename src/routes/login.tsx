@@ -19,11 +19,9 @@ function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { data: allowed } = await supabase
-      .from("admin_users")
-      .select("email")
-      .eq("email", email.toLowerCase().trim())
-      .single();
+    const { data: allowed } = await supabase.rpc("is_admin_email", {
+      p_email: email.toLowerCase().trim(),
+    });
 
     if (!allowed) {
       setError("This email is not authorised for admin access.");
